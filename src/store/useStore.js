@@ -1,22 +1,30 @@
 import { create } from 'zustand';
 
 /**
- * Tiny global store shared between the DOM UI and the WebGL scene.
- * - `activeSection` drives the dot-nav highlight AND the 3D scene mood.
- * - `scrollProgress` (0..1) lets the camera rig / particles react to scroll.
- * - `pointer` is the normalised cursor used for subtle parallax.
- * - `lowPower` disables expensive effects on weak devices / reduced motion.
+ * Shared state bridging the DOM gallery and the WebGL room.
+ * - progress      : 0..1 scroll progress through the whole archive (GSAP-fed)
+ * - activeExhibit : index of the exhibit currently framed by the camera
+ * - pointer       : normalised cursor (-1..1) for spotlight + artifact parallax
+ * - entered       : whether the visitor has passed the entrance curtain
+ * - lowPower      : disables reflections / heavy lighting on weak devices
+ * - artifactSpin  : extra rotation the visitor imparts by dragging the Core
  */
 export const useStore = create((set) => ({
-  activeSection: 'hero',
-  setActiveSection: (id) => set({ activeSection: id }),
+  progress: 0,
+  setProgress: (v) => set({ progress: v }),
 
-  scrollProgress: 0,
-  setScrollProgress: (v) => set({ scrollProgress: v }),
+  activeExhibit: 0,
+  setActiveExhibit: (i) => set({ activeExhibit: i }),
 
   pointer: { x: 0, y: 0 },
   setPointer: (x, y) => set({ pointer: { x, y } }),
 
+  entered: false,
+  enter: () => set({ entered: true }),
+
   lowPower: false,
   setLowPower: (v) => set({ lowPower: v }),
+
+  artifactSpin: 0,
+  addArtifactSpin: (d) => set((s) => ({ artifactSpin: s.artifactSpin + d })),
 }));

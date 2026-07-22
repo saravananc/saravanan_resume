@@ -1,188 +1,170 @@
-# C. Saravanan — Interactive 3D Portfolio
+# The Archive — a Museum of Systems
 
-A modern, immersive 3D portfolio experience rebuilt from a static HTML résumé.
-Built with **React + Vite + React Three Fiber + Framer Motion**. Every piece of
-résumé content is preserved; the presentation is reimagined as a living,
-scroll-driven WebGL experience that stays fast, responsive, and accessible.
+An interactive 3D portfolio for **C. Saravanan**, Full-Stack Developer — reimagined
+from first principles as a cinematic museum experience. The visitor steps through a
+curtain into a darkened exhibition hall where a spotlit sculptural "Core" anchors the
+room, and scrolling flies the camera between illuminated exhibits that hold the résumé
+content.
 
-> **Live sections:** Home · About · Skills · Experience · Projects · Education · Contact
-
----
-
-## Quick start
+Built with **React · Vite · React Three Fiber · Three.js · GSAP ScrollTrigger ·
+Framer Motion**.
 
 ```bash
-npm install       # install dependencies
-npm run dev       # start the dev server (http://localhost:5173)
-npm run build     # production build → dist/
-npm run preview   # preview the production build
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # → dist/
+npm run preview
 ```
 
-Node 18+ recommended.
+---
+
+## Concept & creative direction
+
+This is a **ground-up redesign**, not an iteration. The brief was to discard the
+previous implementation's entire visual language and build a new, memorable,
+Awwwards-grade experience that reuses only the content.
+
+### Analysis of the previous version
+- **Retained:** all content only — profile, summary, skills, both roles, both
+  projects, education, contact.
+- **Discarded:** the navy particle-field backdrop, distorted-crystal hero, dot-nav +
+  scroll-spy, glassmorphism card grid, tilt cards, and fade-up reveals. Competent, but
+  a very common R3F look with the 3D and the content decoupled — the scene meant nothing.
+- **Key opportunity:** Saravanan builds **enterprise systems, hospital LIMS platforms,
+  AI features, and secure-crypto libraries**. The experience should *frame that as
+  curated craft* and bind the 3D directly to the storytelling.
+
+### Concepts explored (5)
+1. **The Archive — Museum of Systems** ✅ *chosen*
+2. Mission Control — sci-fi command center
+3. The Lab — interactive laboratory (nods to his LIMS domain)
+4. Data Cosmos — digital universe
+5. Kinetic Editorial — light luxury typography
+
+**Why The Archive:** it reframes backend/enterprise depth as a *curated body of work* —
+signalling seniority and taste rather than "another particle site" — while keeping
+résumé text crisp and legible. It's cinematic where it matters (camera journey,
+volumetric lighting, the morphing Core) and is the furthest thing from the prior design.
+
+### The experience
+- **Entrance:** a black curtain holds you at the threshold with a gilded *The Archive*
+  masthead; "Enter" lifts the veil to reveal the lit room.
+- **The Core:** a brushed-titanium monolith with a glowing seam, a champagne halo ring,
+  and orbiting "specimen" octahedra, reflected in an obsidian floor. **Drag to spin it.**
+  Its seam colour and spin speed ease toward each exhibit's mood as you travel.
+- **Camera:** GSAP ScrollTrigger feeds scroll progress to a `CameraDirector` that dollies
+  the camera between authored exhibit viewpoints — continuous cinematic moves, with gentle
+  snapping onto each exhibit.
+- **Exhibits:** 00 Foyer · I Curator's Note (About) · II The Corridor (Experience, as
+  framed works) · III Instruments & Materials (Skills, as specimen cases) · IV The
+  Collection (Projects, on pedestals) · V Provenance (Education) · VI The Guestbook
+  (Contact).
+- **Micro-interactions:** a bespoke gold gallery cursor, hover-lit specimen chips, a
+  roman-numeral exhibit index, dotted register leaders.
 
 ---
 
-## 1. Analysis of the original résumé
+## Technology stack (kept per brief) & why
 
-The source file (`Saravanan_Resume.html`) was a **~600 KB self-unpacking
-bundle**: the real markup, fonts, and assets were base64-encoded inside a
-JavaScript "bundler" that reconstructs the page at runtime.
-
-| Aspect | Original | Assessment |
+| Tech | Role | Why |
 | --- | --- | --- |
-| **Structure** | Single flat document, no semantic landmarks | Hard to navigate / not screen-reader friendly |
-| **Content** | Complete and well-written (summary, skills, 2 roles, projects, education) | Strong — preserved verbatim |
-| **Styling** | Dark navy (`#1c2431`) + blue accent (`#2f5fd0`), IBM Plex Mono | Clean but static; no hierarchy beyond type size |
-| **UX** | Passive, scroll-only, requires a JS unpacking step just to display | No interaction, no motion, no wayfinding |
-| **Accessibility** | "Requires JavaScript to display" with no meaningful fallback | Poor |
-| **Performance** | 600 KB of inlined base64 parsed on every load | Heavy for a text résumé |
+| **Vite + React 18** | app + build | Fast HMR, code-splitting, clean component model. |
+| **React Three Fiber** | declarative Three.js | The 3D room is authored as React components. |
+| **Three.js** | WebGL engine | Industry-standard 3D. |
+| **@react-three/drei** | helpers | `MeshReflectorMaterial` (floor), `Environment`+`Lightformer` (HDR-free reflections), `SpotLight` (volumetric), `RoundedBox`, adaptive perf. |
+| **@react-three/postprocessing** | post FX | Bloom + Vignette + SMAA for the cinematic finish. |
+| **GSAP + ScrollTrigger** | camera cinematography | Precise scrubbed scroll → camera path, with snap. |
+| **Framer Motion** | UI motion | Curtain, plaques, and content reveals; reduced-motion aware. |
+| **Zustand** | shared state | 1 KB bridge between DOM and WebGL (progress, active exhibit, pointer, entered). |
 
-**Takeaways carried into the redesign:** keep the excellent written content and
-the navy/blue identity, but add semantic structure, visual hierarchy, motion,
-wayfinding, and a genuine no-JS/reduced-motion fallback.
-
----
-
-## 2. Recommended technology stack (and why)
-
-| Technology | Role | Why it's the right choice |
-| --- | --- | --- |
-| **Vite** | Build tool / dev server | Instant HMR, native ESM, first-class code-splitting — keeps the heavy 3D stack out of the initial bundle. |
-| **React 18** | UI framework | Component model maps cleanly to résumé sections; huge ecosystem; concurrent rendering. |
-| **Three.js** | WebGL engine | The industry standard for 3D on the web; mature, performant, well-documented. |
-| **React Three Fiber (R3F)** | React renderer for Three.js | Lets the 3D scene be *declarative React components* instead of imperative Three.js — reusable, testable, and co-located with the UI. |
-| **@react-three/drei** | R3F helpers | Battle-tested abstractions (`Float`, `Points`, `MeshDistortMaterial`, `AdaptiveDpr`) so we build features, not plumbing. |
-| **@react-three/postprocessing** | Post FX | GPU **bloom + vignette** give the scene its premium glow without hand-rolling shaders. |
-| **Framer Motion** | UI animation | Declarative, spring-based entrance/scroll animations with **built-in reduced-motion support**. |
-| **Zustand** | State | A 1 KB store shared between the DOM UI and the WebGL scene (active section, scroll progress, pointer) with zero boilerplate and no context re-render storms. |
-
-**Why a hybrid (WebGL background + DOM content) instead of an all-3D scene?**
-Rendering résumé text as WebGL geometry would sacrifice accessibility, SEO,
-selection, and performance. Instead the **3D lives as an immersive backdrop**
-that reacts to scroll and cursor, while all content stays as **real, semantic,
-selectable, screen-reader-friendly DOM**. The interactive skills globe uses
-**CSS 3D transforms** (not a second WebGL context) so every skill label remains
-real text — the best of both worlds.
+> **Styling note:** the design system is hand-authored modular CSS with design tokens
+> (`src/styles/archive.css`) rather than Tailwind. For a bespoke cinematic layout this
+> gives tighter control over the museum typography and lighting scrims; it can be ported
+> to Tailwind if preferred.
 
 ---
 
-## 3. Architecture & folder structure
+## Architecture
 
 ```
 src/
-├── main.jsx                 # App bootstrap + global styles
-├── App.jsx                  # Shell: layout, device detection, lazy 3D mount, scroll-spy
+├── main.jsx                     # bootstrap + archive.css
+├── App.jsx                      # shell: curtain gate, lazy 3D, scroll wiring
 │
-├── data/
-│   └── resume.js            # SINGLE SOURCE OF TRUTH for all résumé content
-│
-├── store/
-│   └── useStore.js          # Zustand: activeSection, scrollProgress, pointer, lowPower
+├── data/resume.js               # SINGLE SOURCE OF TRUTH (content)
+├── lib/exhibits.js              # exhibit metadata + camera keyframes + mood cues
+├── store/useStore.js            # zustand: progress, activeExhibit, pointer, entered…
 │
 ├── hooks/
-│   ├── useScrollSpy.js       # IntersectionObserver → active section + scroll progress
+│   ├── useArchiveScroll.js      # GSAP ScrollTrigger → progress (+ snap)
+│   ├── useLowPower.js           # device tiering
 │   └── usePrefersReducedMotion.js
 │
-├── three/                    # The WebGL scene graph (no DOM concerns)
-│   ├── Scene.jsx             # Lights, fog, composition
-│   ├── ParticleField.jsx     # Adaptive starfield (parallax + drift)
-│   ├── FloatingShapes.jsx    # Distorted "crystal" + wireframe torus knot
-│   └── CameraRig.jsx         # Damped, cursor/scroll-driven camera
+├── three/                       # the WebGL room (pure scene graph)
+│   ├── ArchiveScene.jsx         # composition
+│   ├── Core.jsx                 # the morphing, draggable centerpiece
+│   ├── ReflectiveFloor.jsx      # obsidian mirror floor (matte fallback)
+│   ├── Spotlights.jsx           # volumetric key + rim lights
+│   ├── StudioEnvironment.jsx    # Lightformer reflections (no external HDR)
+│   ├── Motes.jsx                # drifting dust in the beams
+│   └── CameraDirector.jsx       # scroll → cinematic camera path
 │
 ├── components/
-│   ├── Background3D.jsx       # <Canvas> wrapper + post-processing + perf guards
-│   ├── Navbar.jsx            # Top nav + mobile menu
-│   ├── SectionNav.jsx        # Vertical dot navigation (spatial map)
-│   ├── ScrollProgress.jsx    # Top gradient progress bar
-│   ├── Loader.jsx           # Boot loader
-│   ├── Reveal.jsx           # Reusable scroll-reveal (reduced-motion aware)
-│   ├── TiltCard.jsx         # Reusable 3D-tilt glass card with glare
-│   └── sections/
-│       ├── Hero.jsx  About.jsx  Skills.jsx  Experience.jsx
-│       ├── Projects.jsx  Education.jsx  Contact.jsx
-│
-└── styles/
-    ├── global.css           # Design tokens, primitives (card, btn, chip, layout)
-    └── components.css        # Component-scoped styles + responsive rules
+│   ├── Canvas3D.jsx             # <Canvas> + post-processing + perf guards
+│   ├── Curtain.jsx              # cinematic entrance
+│   ├── Cursor.jsx               # bespoke gallery cursor
+│   ├── ExhibitIndex.jsx         # roman-numeral navigation
+│   ├── Plaque.jsx               # reusable exhibit header
+│   ├── Fade.jsx                 # reusable scroll reveal
+│   └── exhibits/                # Foyer, About, Experience, Skills,
+│                                #   Projects, Education, Contact
+└── styles/archive.css           # design tokens + all component styles
 ```
 
-### Component hierarchy
+**Component hierarchy**
 
 ```
 App
-├── Loader                      (until boot completes)
-├── Background3D (lazy)         → Canvas
-│   └── Scene → CameraRig, ParticleField, FloatingShapes, EffectComposer(Bloom+Vignette)
-│   └── (fallback) .bg-static   CSS gradient for low-power / reduced-motion
-├── ScrollProgress
-├── Navbar
-├── SectionNav (dot nav)
-└── main
-    ├── Hero      (Framer Motion staggered entrance, live stats)
-    ├── About     (Reveal + facts card)
-    ├── Skills    (grouped chips + CSS-3D rotating tag globe)
-    ├── Experience(animated timeline)
-    ├── Projects  (TiltCard grid)
-    ├── Education
-    └── Contact   (channels + footer)
+├── Cursor
+├── Canvas3D (lazy) → ArchiveScene
+│     ├── Spotlights · StudioEnvironment · ReflectiveFloor · Motes
+│     ├── Core (draggable, mood-reactive)
+│     └── CameraDirector  ← reads scroll progress
+├── Curtain (AnimatePresence gate)
+├── ExhibitIndex
+└── main → Foyer · About · Experience · Skills · Projects · Education · Contact
 ```
 
-### Reusable components
-- **`Reveal`** — one wrapper for every scroll entrance; automatically no-ops under reduced-motion.
-- **`TiltCard`** — pointer-driven 3D tilt + glare, used by projects (extensible to any card).
-- **`useStore`** — the single bridge between DOM and WebGL, so both stay in sync without prop-drilling.
-- **`data/resume.js`** — change content in one place; every component is purely presentational.
-
 ---
 
-## 4. Animation strategy
+## Animation & motion design
+- **Cinematic camera:** `exhibits.js` authors a `cam`/`target` per exhibit; the
+  `CameraDirector` smoothstep-eases the camera between them each frame from scroll
+  progress. Cursor adds handheld parallax.
+- **The Core** morphs its emissive seam colour and spin speed toward each exhibit's
+  `mood`, so the sculpture *narrates* your journey; drag imparts persistent momentum.
+- **Entrance:** curtain fade + staggered masthead; content reveals via Framer
+  `whileInView`.
+- All continuous motion runs on the R3F `useFrame` loop / CSS — never React re-renders.
 
-- **Entrance** — Framer Motion `whileInView` with a shared easing curve; hero uses a staggered container so elements cascade in.
-- **Ambient 3D** — `useFrame` render-loop motion (particle drift, floating geometry, material distortion) runs entirely on the GPU tick, never triggering React re-renders.
-- **Reactive camera** — `CameraRig` lerps toward a target derived from cursor + scroll, giving smooth, damped, frame-rate-independent "camera movement."
-- **Scroll coupling** — a single rAF-throttled scroll listener writes `scrollProgress` to the store; the scene reads it to push geometry back and dim as you descend.
-- **Micro-interactions** — CSS transitions on chips, buttons, tilt cards, and dot-nav labels; a CSS-3D skills sphere that follows the pointer and pauses on hover.
+## Performance
+- **Code-split** Three/R3F/Framer/GSAP; the WebGL room is `React.lazy` and mounts after
+  first paint (behind the curtain).
+- **Device tiering** (`useLowPower`): weak GPUs / small phones / reduced-motion get a
+  matte floor, no volumetrics, no post-processing, and a static camera.
+- **HDR-free reflections** via in-scene `Lightformer`s — nothing fetched at runtime.
+- Capped + `AdaptiveDpr` resolution, `AdaptiveEvents`, tuned reflector blur/resolution.
 
----
-
-## 5. Performance optimizations
-
-- **Code-splitting** — Three.js / R3F / Framer Motion are separate chunks (`manualChunks`); the 3D backdrop is `React.lazy` and mounted **after first paint**, so content is interactive immediately.
-- **Adaptive quality** — `AdaptiveDpr` + `AdaptiveEvents` lower resolution under load; DPR is capped at 1.75.
-- **Device tiering** — `detectLowPower()` (device memory, cores, viewport, reduced-motion) swaps the WebGL canvas for a lightweight CSS gradient on weak devices — no wasted GPU/battery.
-- **Cheap scene** — geometry detail and particle counts drop in low-power mode; lights are hand-placed so there is **no external HDR/environment network fetch**.
-- **No re-render motion** — all continuous animation happens via `useFrame`/CSS, not React state.
-- **GPU-friendly effects** — `mipmapBlur` bloom; `backdrop-filter` glass; `will-change` on the transformed sphere.
-
----
-
-## 6. Accessibility & responsiveness
-
-- Semantic landmarks (`header`, `main`, `nav`, `section` with `aria-labelledby`), a **skip link**, and visible focus rings.
-- **`prefers-reduced-motion`** fully honored: entrances become instant, ambient motion stops, the WebGL backdrop is replaced by a static gradient, and the skills globe renders as a plain readable grid.
-- The decorative 3D canvas is `aria-hidden`; the skills globe is backed by an `sr-only` list.
-- Keyboard-navigable throughout; mobile hamburger menu with `aria-expanded`.
-- Fluid `clamp()` typography and spacing; breakpoints at 900 / 720 / 460 px; a `<noscript>` block still surfaces name, title, and contact details.
-
----
-
-## 7. Additional interactive features
-
-Included:
-- **Interactive CSS-3D skills sphere** that follows the cursor and pauses on hover.
-- **Cursor-parallax camera** and **pointer-reactive** particles/geometry.
-- **Scroll-progress bar** + **dot navigation** for spatial wayfinding.
-- **3D tilt project cards** with a glare highlight.
-- **Live stats** and an "Available for opportunities" status pulse.
-
-Easy future extensions (content-first, non-distracting):
-- Light/dark theme toggle and a "reduce effects" user switch.
-- One-click **PDF résumé** download / print stylesheet.
-- Command-palette (`⌘K`) section jumper.
-- A tiny contact form wired to a serverless function.
+## Accessibility & responsiveness
+- Semantic `section`s with `aria-labelledby`; skip link; visible focus rings; the
+  decorative canvas is `aria-hidden`.
+- **Reduced-motion:** no camera animation, no drifting motes, instant reveals, native
+  cursor, matte room.
+- Custom cursor only on `pointer: fine`; the exhibit index collapses on small screens and
+  every exhibit reflows to a single column. `<noscript>` still surfaces name + contacts.
 
 ---
 
 ## Credits
-
-Content © C. Saravanan. Built with React, React Three Fiber, and Framer Motion.
+Content © C. Saravanan. Experience designed & built with React Three Fiber, GSAP, and
+Framer Motion.
